@@ -1,0 +1,29 @@
+# YupayApp — Configuración local de Supabase CLI
+project_id = "yupay-app"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[realtime]
+enabled = true
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+enable_signup = true
+enable_anonymous_sign_ins = true
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
