@@ -14,29 +14,28 @@
 |---|---|---|---|
 | **JDK** | OpenJDK `21.0.13` (mínimo `17`) | Verificado en entorno | Compatible con Gradle 9.4.1 y AGP 9.2.1 |
 | **Gradle Wrapper** | `9.4.1` | Verificado (doc oficial) | Versión mínima y predeterminada exigida por AGP `9.2.x` |
-| **Android Gradle Plugin (AGP)** | `9.2.1` | Verificado (doc oficial + `supabase-kt 3.9.0`) | Soporta `compileSdk = 36` (máx. API `37.0`) y **built-in Kotlin** |
+| **Android Gradle Plugin (AGP)** | `9.2.1` | Verificado (doc oficial + `supabase-kt 3.9.0`) | Soporta `compileSdk = 37` (máx. API `37.0`) y **built-in Kotlin** |
 | **Kotlin (Built-in + Plugins)** | `2.4.21` | Verificado (`supabase-kt 3.9.0` + AGP 9.x) | Alineado con `supabase-kt 3.9.0`; sin `kotlin-android` |
-| **Android SDK (`compileSdk`/`targetSdk`)** | `36` | Verificado en entorno | Instalado en `/opt/android-sdk/platforms/android-36` |
+| **Android SDK (`compileSdk`/`targetSdk`)** | `compileSdk = 37` / `targetSdk = 36` | Verificado en entorno | `platforms;android-37.0` instalado para cumplir AAR metadata de Compose `1.12.1` y Lifecycle `2.11.0`, manteniendo `targetSdk = 36` |
 | **Android SDK (`minSdk`)** | `26` (Android 8.0) | Definido | Requisito nativo de `supabase-kt` sin *core library desugaring* |
-| **Android SDK Build Tools** | `36.0.0` | **Pendiente de instalar** | Mínimo requerido por AGP `9.2.1`; actualmente solo hay `33.0.2`, `34.0.0`, `35.0.0` |
-| **Jetpack Compose BOM** | `androidx.compose:compose-bom:2026.09.00` | Verificado y justificado | **Decisión temporal:** `2026.12.00` está publicada, pero requiere `compileSdk = 37` y el entorno solo tiene instalado SDK `36` (ver Sección 2.1) |
+| **Android SDK Build Tools** | `36.0.0` | Verificado en entorno | Instalado (`build-tools;36.0.0`) y verificado con AGP `9.2.1` |
+| **Jetpack Compose BOM** | `androidx.compose:compose-bom:2026.09.00` | Verificado en compilación | Estable y verificado en Fases 1–5 con `compileSdk = 37` (actualizable a `2026.12.00` en mantenimiento futuro si se aprueba) |
 | **Activity Compose** | `androidx.activity:activity-compose:1.13.0` | Verificado (doc oficial) | Soporte `enableEdgeToEdge()` |
 | **Navigation Compose** | `androidx.navigation:navigation-compose:2.10.2` | Verificado (doc oficial) | Estable con *predictive back* |
 | **Lifecycle Compose** | `androidx.lifecycle:lifecycle-runtime-compose:2.11.0` y `lifecycle-viewmodel-compose:2.11.0` | Verificado (doc oficial) | `collectAsStateWithLifecycle()` y `viewModel()` |
 | **Coroutines** | `org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0` | Verificado (`supabase-kt 3.9.0`) | Concurrencia estructurada y `StateFlow` |
 | **Serialization** | `org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0` | Verificado (`supabase-kt 3.9.0`) | DTOs Postgrest/Realtime/RPC y rutas |
 | **DataStore Preferences** | `androidx.datastore:datastore-preferences:1.3.0` | Verificado (doc oficial) | Persistencia local del trabajador seleccionado |
-| **Supabase Kotlin SDK** | `io.github.jan-tennert.supabase:bom:3.9.0` (`auth-kt`, `postgrest-kt`, `realtime-kt`) | Verificado (GitHub Releases) | Última estable (`4.0.0-alpha-1` bajo `io.supabase` sigue en alpha) |
-| **Ktor Client Engine** | `io.ktor:ktor-client-okhttp:3.6.0` | Verificado (`supabase-kt 3.9.0` `libs.versions.toml`) | Versión exacta de `supabase-kt 3.9.0`; soporta HTTP + WebSockets |
+| **Supabase Kotlin SDK** | `io.github.jan-tennert.supabase:bom:3.9.0` (`auth-kt`, `postgrest-kt`, `realtime-kt`) | Verificado (GitHub Releases + compilación Fase 5) | Última estable (`4.0.0-alpha-1` bajo `io.supabase` sigue en alpha) |
+| **Ktor Client Engine** | `io.ktor:ktor-client-okhttp:3.6.0` | Verificado (`supabase-kt 3.9.0` + compilación Fase 5) | Versión exacta de `supabase-kt 3.9.0`; soporta HTTP + WebSockets |
 
 ---
 
 # 2. COMPATIBILIDAD DE DEPENDENCIAS
 
-## 2.1. Evaluación de Compose BOM: `2026.12.00` vs. `2026.09.00`
-- **Comprobación oficial (2026-12-07):** `androidx.compose:compose-bom:2026.12.00` **sí está publicada** (4 de diciembre de 2026) y actualiza las bibliotecas Compose a la línea estable más reciente. La documentación oficial de Jetpack Compose indica el requisito de **`compileSdk = 37`** desde Compose 1.12+, y **AGP `9.2.1` sí admite hasta API `37.0`**.
-- **Motivo real de mantener temporalmente `2026.09.00`:** El entorno de desarrollo verificado dispone actualmente hasta **`android-36`** (`platforms;android-36`), sin SDK `android-37` instalado.
-- **Decisión técnica fundamentada:** Mantener temporalmente **`androidx.compose:compose-bom:2026.09.00`** mientras el proyecto compile con `compileSdk = 36`. Cuando se instale Android SDK `37`, se podrá actualizar directamente a `androidx.compose:compose-bom:2026.12.00` manteniendo `AGP 9.2.1` (sin necesidad de migrar a AGP 9.4+).
+## 2.1. Evaluación de Compose BOM (`2026.09.00`) y `compileSdk = 37`
+- **Estado verificado (Fases 1–5):** Durante la Fase 1, las dependencias `compose-bom:2026.09.00` (Compose 1.12.1) y `lifecycle 2.11.0` exigieron `compileSdk = 37` por metadatos AAR. Se instaló `platforms;android-37.0` y `build-tools;36.0.0`, configurando `compileSdk = 37`, `targetSdk = 36` y `minSdk = 26` con AGP `9.2.1` (que soporta hasta API `37.0`).
+- **Decisión técnica vigente:** Mantener `androidx.compose:compose-bom:2026.09.00` de forma estable durante las Fases 1–5 para no alterar el grafo de dependencias ya verificado. La actualización a `2026.12.00` queda disponible como mejora futura sin requerir cambio de AGP.
 
 ## 2.2. Reglas de AGP `9.2.1` y Built-in Kotlin
 - AGP `9.0+` habilita **built-in Kotlin** por defecto:
@@ -468,11 +467,11 @@ Según la documentación oficial de Supabase (*Postgres Changes*), los eventos s
 
 | Riesgo / Limitación | Severidad | Mitigación / Postura |
 |---|---|---|
-| **`build-tools;36.0.0` no instalado en el entorno** | **Bloqueante para Fase 1** | Instalar mediante `sdkmanager "build-tools;36.0.0"` antes de compilar con AGP `9.2.1`. |
+| **`build-tools;36.0.0` y `platforms;android-37.0`** | **Resuelto en Fase 1** | Instalados y verificados en el entorno (`compileSdk = 37`, `targetSdk = 36`, `buildToolsVersion = "36.0.0"`). |
 | **Exposición de datos bajo Auth anónima + clave `anon` pública** | **Estructural (aceptada por alcance)** | Documentada explícitamente en Sección 10; RLS/RPC protegen integridad e inmutabilidad para `anon`/`authenticated` pero no autentican personas ni bloquean terceros con sesión anónima. Mejorable solo si el usuario aprueba un mecanismo adicional (p. ej. código de negocio). |
-| **Actualización futura a Compose BOM `2026.12.00`** | Baja | Requiere instalar Android SDK `37` (`compileSdk = 37`); AGP `9.2.1` ya soporta API `37.0`. Se mantiene temporalmente `2026.09.00` mientras el entorno disponga solo de SDK `36`. |
-| **Pérdida de eventos Realtime por desconexión móvil** | Media | `NetworkMonitor` + estado del canal + `refresh()` automático al reconectar. |
-| **Disponibilidad de proyecto Supabase remoto / Docker local** | Media (Fase 5) | Las Fases 1–4 operan al 100% con repositorios `InMemory*` y pruebas unitarias JVM; en Fase 5 se requiere proyecto Supabase o Supabase CLI local para `supabase test db`. |
+| **Actualización futura a Compose BOM `2026.12.00`** | Baja | `compileSdk = 37` ya está instalado y AGP `9.2.1` soporta API `37.0`; se mantiene `2026.09.00` estable durante Fases 1–5. |
+| **Pérdida de eventos Realtime por desconexión móvil** | Media | `NetworkMonitor` + `RealtimeSyncManager` + `refresh()` automático al reconectar. |
+| **Credenciales de proyecto Supabase remoto / dispositivos físicos** | Media (Fase 5) | Las pruebas SQL (pgTAP + concurrencia real 2 conexiones) se verifican en `supabase/postgres:15.8.1.060` local; las pruebas E2E con 2 dispositivos requieren `local.properties` con `SUPABASE_URL`/`SUPABASE_ANON_KEY` reales y emuladores/dispositivos físicos. |
 
 ---
 
@@ -481,7 +480,7 @@ Según la documentación oficial de Supabase (*Postgres Changes*), los eventos s
 | Tema | Decisión confirmada | Alternativa descartada y motivo |
 |---|---|---|
 | **Gradle / AGP / Kotlin** | Gradle `9.4.1`, AGP `9.2.1`, built-in Kotlin `2.4.21` | Gradle `9.3.1` (incompatible con AGP 9.2) y plugin `kotlin-android` (incompatible con built-in Kotlin de AGP 9). |
-| **Compose BOM** | `2026.09.00` (temporal con `compileSdk = 36`) | `2026.12.00` (publicada y compatible con AGP `9.2.1` hasta API `37.0`, pero requiere `compileSdk = 37`, no instalado en el entorno actual). |
+| **Compose BOM y SDK** | `2026.09.00` con `compileSdk = 37` y `targetSdk = 36` | Actualizar a `2026.12.00` a mitad de fase sin necesidad funcional (se mantiene estable `2026.09.00` hasta cierre). |
 | **Inyección de dependencias** | `AppContainer` manual | Hilt / Koin (complejidad y generación de código innecesaria para 3 repositorios). |
 | **Validación `NUMERIC` en PG** | Comparación explícita `NaN`/`Infinity`/`-Infinity` + rango + `pg_catalog.scale(val) <= 2` | `pg_catalog.isfinite(val)` (inválida para `NUMERIC`), `val = trunc(val, 2)` solo (dejaba pasar `10.990`/`10.000`) y redondeo `HALF_UP` silencioso. |
 | **Escrituras en Supabase** | Tablas solo lectura (`SELECT`) + 4 RPCs `SECURITY DEFINER` (`SET search_path = ''`) | Inserciones directas en `profiles`/`products` o `SECURITY INVOKER` (permitirían manipular campos técnicos o romperían al revocar permisos). |
@@ -491,16 +490,11 @@ Según la documentación oficial de Supabase (*Postgres Changes*), los eventos s
 
 # 20. PRERREQUISITOS DEL ENTORNO
 
-1. **Verificación realizada (2026-12-07):**
+1. **Verificación realizada y estado actual:**
    - `java -version`: OpenJDK `21.0.13` (OK).
-   - `sdkmanager --list_installed`: `platforms;android-34`, `platforms;android-35`, `platforms;android-36` (OK); `build-tools;33.0.2`, `build-tools;34.0.0`, `build-tools;35.0.0` (**FALTA `build-tools;36.0.0`**).
-2. **Cómo comprobar e instalar el prerrequisito bloqueante antes de compilar en Fase 1:**
-   ```bash
-   sdkmanager --list_installed | grep "build-tools;36.0.0"
-   # Si no aparece, instalar con:
-   sdkmanager "build-tools;36.0.0"
-   ```
-3. **Prerrequisito diferido para Fase 5:** URL y clave pública `anon` del proyecto Supabase en `local.properties` (no versionado en Git) + Supabase CLI para ejecutar `supabase test db`.
+   - Android SDK: `platforms;android-36`, `platforms;android-37.0` y `build-tools;36.0.0` instalados y verificados con `compileSdk = 37`, `targetSdk = 36`, `minSdk = 26`.
+   - Docker + `psql` 16.16 disponibles para validación real de migraciones, pgTAP y concurrencia en `supabase/postgres:15.8.1.060`.
+2. **Prerrequisito para ejecución contra backend remoto (Fase 5+):** copiar `local.properties.example` a `local.properties` (ignorado por Git) y completar `SUPABASE_URL` y `SUPABASE_ANON_KEY` (nunca `service_role`).
 
 ---
 
@@ -556,7 +550,7 @@ Según la documentación oficial de Supabase (*Postgres Changes*), los eventos s
 
 # 22. CRITERIOS DE ACEPTACIÓN TÉCNICOS
 
-1. Compilación limpia con Gradle `9.4.1`, AGP `9.2.1` (built-in Kotlin `2.4.21`), `compileSdk = 36` y `build-tools;36.0.0`.
+1. Compilación limpia con Gradle `9.4.1`, AGP `9.2.1` (built-in Kotlin `2.4.21`), `compileSdk = 37`, `targetSdk = 36` y `build-tools;36.0.0`.
 2. Cero usos de `Float`/`Double` en dinero; paridad total de validación monetaria entre `BigDecimal` (Kotlin) y `NUMERIC(12,2)` (PostgreSQL) sin redondeo silencioso.
 3. Cero accesos directos a Supabase desde `feature/*/presentation` y cero presencia de `service_role` en Android.
 4. Permisos SQL + RLS verificados mediante `supabase test db`: `anon` sin acceso a tablas ni RPCs; `authenticated` con `SELECT` en tablas y `EXECUTE` en las 4 RPCs `SECURITY DEFINER` (`SET search_path = ''`).
