@@ -85,7 +85,7 @@ fun OrderDetailScreen(
             }
 
             when {
-                notFound || order == null -> {
+                notFound -> {
                     item(key = "not_found") {
                         YupayEmptyState(
                             title = "Pedido no encontrado",
@@ -97,6 +97,15 @@ fun OrderDetailScreen(
                                     modifier = Modifier.padding(top = AppSpacing.Xs),
                                 )
                             },
+                        )
+                    }
+                }
+
+                order == null -> {
+                    item(key = "loading") {
+                        com.yupay.app.core.components.YupayInlineLoadingIndicator(
+                            label = "Cargando detalle del pedido…",
+                            modifier = Modifier.padding(vertical = AppSpacing.Lg),
                         )
                     }
                 }

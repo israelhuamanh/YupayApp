@@ -262,7 +262,7 @@ class OrdersViewModel(
                 onFailure = { error ->
                     val message = when (error) {
                         is OrderValidationException -> error.message ?: "No se pudo registrar el pedido."
-                        else -> "No se pudo registrar el pedido."
+                        else -> error.message?.takeIf { it.isNotBlank() } ?: "No se pudo registrar el pedido."
                     }
                     _uiState.update { current ->
                         current.copy(
