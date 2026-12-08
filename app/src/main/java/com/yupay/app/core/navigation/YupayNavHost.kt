@@ -1,9 +1,11 @@
 package com.yupay.app.core.navigation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -22,10 +24,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.yupay.app.core.components.StatusTone
 import com.yupay.app.core.components.YupayBottomScrim
 import com.yupay.app.core.components.YupayFloatingNavBar
 import com.yupay.app.core.components.YupayIcons
 import com.yupay.app.core.components.YupayNavItem
+import com.yupay.app.core.components.YupayStatusBanner
+import com.yupay.app.core.design.spacing.AppSpacing
+import com.yupay.app.domain.model.SyncStatus
 import com.yupay.app.feature.orders.presentation.CreateOrderScreen
 import com.yupay.app.feature.orders.presentation.OrderDetailScreen
 import com.yupay.app.feature.orders.presentation.OrdersScreen
@@ -48,6 +54,7 @@ fun YupayMainScaffold(
     ordersViewModel: OrdersViewModel,
     onSwitchWorkerClick: () -> Unit,
     modifier: Modifier = Modifier,
+    syncStatus: SyncStatus = SyncStatus.Idle,
     navController: NavHostController = rememberNavController(),
 ) {
     val navItems = remember {
@@ -86,11 +93,37 @@ fun YupayMainScaffold(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            NavHost(
-                navController = navController,
-                startDestination = YupayDestination.PRICES.route,
-                modifier = Modifier.fillMaxSize(),
-            ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                when (syncStatus) {
+                    SyncStatus.Idle -> Unit
+                    SyncStatus.Offline -> YupayStatusBanner(
+                        tone = StatusTone.Offline,
+                        message = "Sin conexión. Los cambios requieren internet.",
+                        modifier = Modifier
+                            .statusBarsPadding()
+                            .padding(horizontal = AppSpacing.ScreenHorizontal, vertical = AppSpacing.Xs),
+                    )
+                    SyncStatus.Syncing -> YupayStatusBanner(
+                        tone = StatusTone.Syncing,
+                        message = "Sincronizando con el servidor…",
+                        modifier = Modifier
+                            .statusBarsPadding()
+                            .padding(horizontal = AppSpacing.ScreenHorizontal, vertical = AppSpacing.Xs),
+                    )
+                    is SyncStatus.Error -> YupayStatusBanner(
+                        tone = StatusTone.Error,
+                        message = syncStatus.message,
+                        modifier = Modifier
+                            .statusBarsPadding()
+                            .padding(horizontal = AppSpacing.ScreenHorizontal, vertical = AppSpacing.Xs),
+                    )
+                }
+
+                NavHost(
+                    navController = navController,
+                    startDestination = YupayDestination.PRICES.route,
+                    modifier = Modifier.weight(1f),
+                ) {
                 composable(YupayDestination.PRICES.route) {
                     PricesScreen(
                         state = pricesState,
@@ -179,6 +212,7 @@ fun YupayMainScaffold(
                         },
                     )
                 }
+            }
             }
 
             if (isTopLevelRoute) {

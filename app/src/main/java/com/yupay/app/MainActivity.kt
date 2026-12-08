@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
                     factory = appContainer.ordersViewModelFactory(),
                 )
                 val workersState by workersViewModel.uiState.collectAsStateWithLifecycle()
+                val syncStatus by appContainer.syncStatus.collectAsStateWithLifecycle()
 
                 when {
                     workersState.isLoading -> {
@@ -74,6 +75,7 @@ class MainActivity : ComponentActivity() {
                             pricesViewModel = pricesViewModel,
                             ordersViewModel = ordersViewModel,
                             onSwitchWorkerClick = workersViewModel::onOpenSwitchSheet,
+                            syncStatus = syncStatus,
                         )
 
                         if (workersState.isSwitchSheetOpen) {
