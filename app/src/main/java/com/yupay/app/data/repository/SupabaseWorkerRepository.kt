@@ -9,6 +9,7 @@ import com.yupay.app.data.remote.WorkerRemoteDataSource
 import com.yupay.app.domain.model.Worker
 import com.yupay.app.domain.model.WorkerValidationException
 import com.yupay.app.domain.repository.WorkerRepository
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,14 +31,31 @@ class SupabaseWorkerRepository(
 ) : WorkerRepository {
 
     private val _workers = MutableStateFlow<List<Worker>>(emptyList())
+    private val _hasLoadedRemote = MutableStateFlow(false)
 
     override fun observeWorkers(): Flow<List<Worker>> = _workers.asStateFlow()
 
     override fun observeSelectedWorker(): Flow<Worker?> = combine(
         preferencesDataStore.observeSelectedWorker(),
         _workers,
-    ) { savedPref, workers ->
-        if (savedPref == null) null else workers.firstOrNull { it.id == savedPref.workerId }
+        _hasLoadedRemote,
+    ) { savedPref, workers, hasLoadedRemote ->
+        if (savedPref == null) {
+            null
+        } else {
+            workers.firstOrNull { it.id == savedPref.workerId }
+                ?: if (!hasLoadedRemote) {
+                    // Preserve remembered local worker immediately on cold/offline launch
+                    // until remote catalog sync validates availability.
+                    Worker(
+                        id = savedPref.workerId,
+                        displayName = savedPref.workerName,
+                        createdAt = Instant.EPOCH,
+                    )
+                } else {
+                    null
+                }
+        }
     }
 
     override suspend fun selectWorker(workerId: String) {
@@ -78,6 +96,7 @@ class SupabaseWorkerRepository(
             .sortedBy { it.displayName.lowercase() }
 
         _workers.value = remoteWorkers
+        _hasLoadedRemote.value = true
 
         val savedPref = preferencesDataStore.observeSelectedWorker().firstOrNull()
         if (savedPref != null && remoteWorkers.none { it.id == savedPref.workerId }) {

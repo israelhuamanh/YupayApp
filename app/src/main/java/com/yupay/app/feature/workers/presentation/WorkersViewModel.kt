@@ -79,6 +79,7 @@ class WorkersViewModel(
     }
 
     fun onCreateAndSelectWorker(closeSheetOnSuccess: Boolean = false) {
+        if (_uiState.value.isCreatingWorker) return
         val rawName = _uiState.value.newWorkerNameInput
         viewModelScope.launch {
             _uiState.update { it.copy(isCreatingWorker = true, inputError = null) }
