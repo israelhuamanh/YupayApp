@@ -1,0 +1,19 @@
+name: Solicitud de mejora
+description: Propón una nueva funcionalidad o mejora para YupayApp.
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Resumen de la mejora
+      description: Describe de forma clara qué te gustaría agregar o mejorar.
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Contexto / Caso de uso
+      description: ¿Qué problema operativo o de experiencia de usuario resuelve?
+    validations:
+      required: true
