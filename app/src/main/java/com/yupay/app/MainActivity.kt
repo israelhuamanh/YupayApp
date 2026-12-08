@@ -4,50 +4,76 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.yupay.app.core.components.YupayDivider
-import com.yupay.app.core.design.spacing.AppSpacing
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.yupay.app.core.components.YupayInlineLoadingIndicator
 import com.yupay.app.core.design.theme.YupayTheme
+import com.yupay.app.core.navigation.YupayMainScaffold
+import com.yupay.app.feature.workers.presentation.WorkerSelectionScreen
+import com.yupay.app.feature.workers.presentation.WorkerSwitchSheet
+import com.yupay.app.feature.workers.presentation.WorkersViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val appContainer = (application as YupayApplication).container
+
         setContent {
             YupayTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
-                ) {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(AppSpacing.Sm),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .statusBarsPadding()
-                            .padding(
-                                horizontal = AppSpacing.ScreenHorizontal,
-                                vertical = AppSpacing.Lg,
-                            ),
-                    ) {
-                        Text(
-                            text = "YupayApp",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.onBackground,
+                val workersViewModel: WorkersViewModel = viewModel(
+                    factory = appContainer.workersViewModelFactory(),
+                )
+                val workersState by workersViewModel.uiState.collectAsStateWithLifecycle()
+
+                when {
+                    workersState.isLoading -> {
+                        Surface(
+                            modifier = Modifier.fillMaxSize(),
+                            color = MaterialTheme.colorScheme.background,
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.fillMaxSize(),
+                            ) {
+                                YupayInlineLoadingIndicator(label = "Iniciando YupayApp…")
+                            }
+                        }
+                    }
+
+                    workersState.selectedWorker == null -> {
+                        WorkerSelectionScreen(
+                            state = workersState,
+                            onWorkerClick = workersViewModel::onPendingWorkerClick,
+                            onConfirmSelection = workersViewModel::onConfirmInitialSelection,
+                            onNewWorkerNameChanged = workersViewModel::onNewWorkerNameChanged,
+                            onCreateWorker = { workersViewModel.onCreateAndSelectWorker(closeSheetOnSuccess = false) },
                         )
-                        YupayDivider()
-                        Text(
-                            text = "Fresh Market — Base técnica y sistema de diseño inicializados.",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    }
+
+                    else -> {
+                        val activeWorker = workersState.selectedWorker!!
+                        YupayMainScaffold(
+                            activeWorkerName = activeWorker.displayName,
+                            onSwitchWorkerClick = workersViewModel::onOpenSwitchSheet,
                         )
+
+                        if (workersState.isSwitchSheetOpen) {
+                            WorkerSwitchSheet(
+                                state = workersState,
+                                onSelectWorker = workersViewModel::onSwitchWorkerSelected,
+                                onNewWorkerNameChanged = workersViewModel::onNewWorkerNameChanged,
+                                onCreateWorker = { workersViewModel.onCreateAndSelectWorker(closeSheetOnSuccess = true) },
+                                onDismiss = workersViewModel::onDismissSwitchSheet,
+                            )
+                        }
                     }
                 }
             }
