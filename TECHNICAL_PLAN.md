@@ -525,12 +525,12 @@ Según la documentación oficial de Supabase (*Postgres Changes*), los eventos s
 - **Pruebas:** `WorkerPreferencesDataStoreTest`, `InMemoryWorkerRepositoryTest`, `WorkersViewModelTest` y `YupayNavigationTest` en verde (`./gradlew assembleDebug testDebugUnitTest`).
 - **Criterios de aceptación:** Cumplidos y documentados en `PHASE_2_REPORT.md`.
 
-## Fase 3 — Gestión de precios
+## Fase 3 — Gestión de precios *(Completada)*
 - **Objetivo:** Catálogo completo de productos con edición inline, validaciones monetarias, baja lógica, reactivación y manejo de conflictos optimistas.
 - **Dependencias:** Fase 2 completada.
-- **Tareas:** Implementar `InMemoryProductRepository` (con `version` y simulación de conflicto/eventos), `PricesViewModel`, `PricesUiState`, `PricesScreen` (listado, búsqueda, edición inline Guardar/Cancelar, filtro/recuperación de inactivos) y `ProductEditorSheet` (alta/edición/desactivación).
-- **Pruebas:** Pruebas unitarias de `PricesViewModel` (edición inline, matriz monetaria, baja lógica, reactivación, protección de borrador local y resolución de conflicto optimista).
-- **Criterios de aceptación:** Todas las operaciones CRUD lógicas funcionan con los 7 estados UI (`Loading`, `Success`, `Empty`, `Error`, `Offline`, `Syncing`, `UpdateConflict`) y `./gradlew assembleDebug` + tests en verde.
+- **Tareas:** Implementados `InMemoryProductRepository` (thread-safe con `Mutex`, control optimista `version`, `simulateExternalUpdate` para pruebas), `ProductValidationException`, `PricesViewModel`, `PricesUiState`, `PricesScreen` (búsqueda, filtro Activos/Inactivos, edición inline Guardar/Cancelar, confirmación de baja lógica y diálogo de conflicto) y `ProductEditorSheet`, integrados en `AppContainer` y `YupayMainScaffold`.
+- **Pruebas:** `InMemoryProductRepositoryTest` y `PricesViewModelTest` en verde (`./gradlew assembleDebug testDebugUnitTest`).
+- **Criterios de aceptación:** Cumplidos y documentados en `PHASE_3_REPORT.md` (catálogo temporal en memoria hasta Fase 5).
 
 ## Fase 4 — Pedidos
 - **Objetivo:** Creación de pedidos con importes manuales (`line_amount`), historial y detalle histórico inmutable.
