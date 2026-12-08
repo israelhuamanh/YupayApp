@@ -518,12 +518,12 @@ Según la documentación oficial de Supabase (*Postgres Changes*), los eventos s
 - **Pruebas:** Suite unitaria completa (`MoneyUtilsTest`, `DomainModelsTest`, `ArchitectureBoundaryTest`) en verde.
 - **Criterios de aceptación:** `./gradlew assembleDebug` y `./gradlew testDebugUnitTest` pasan sin errores; `DESIGN_SYSTEM.md` y `PHASE_1_REPORT.md` entregados.
 
-## Fase 2 — Navegación y trabajadores
+## Fase 2 — Navegación y trabajadores *(Completada)*
 - **Objetivo:** Navegación principal de 2 destinos con navbar *clean-room* y flujo completo de selección/alta/cambio de trabajador con `DataStore`.
 - **Dependencias:** Fase 1 completada.
-- **Tareas:** Implementar `YupayFloatingNavBar`, `YupayBottomScrim`, `YupayIcons`; configurar Navigation Compose (`Precios`, `Pedidos`); implementar `WorkerPreferencesDataStore`, `InMemoryWorkerRepository`, `WorkersViewModel`, `WorkerSelectionScreen` y `WorkerSwitchSheet`.
-- **Pruebas:** Pruebas unitarias de `WorkersViewModel` (normalización, no duplicados, persistencia de selección, cambio de trabajador) + revisión `apple-design` de insets y targets `48.dp`.
-- **Criterios de aceptación:** Primer arranque pide trabajador, recuerda selección al reiniciar, permite cambiar sin eliminar perfiles, navega fluidamente entre Precios y Pedidos con padding inferior correcto.
+- **Tareas:** Implementados `YupayFloatingNavBar`, `YupayBottomScrim`, `YupayIcons`; configurado Navigation Compose (`Precios`, `Pedidos` en `YupayMainScaffold`); implementados `WorkerPreferencesDataStore`, `InMemoryWorkerRepository`, `WorkersViewModel`, `WorkerSelectionScreen` y `WorkerSwitchSheet`, integrados mediante `AppContainer`.
+- **Pruebas:** `WorkerPreferencesDataStoreTest`, `InMemoryWorkerRepositoryTest`, `WorkersViewModelTest` y `YupayNavigationTest` en verde (`./gradlew assembleDebug testDebugUnitTest`).
+- **Criterios de aceptación:** Cumplidos y documentados en `PHASE_2_REPORT.md`.
 
 ## Fase 3 — Gestión de precios
 - **Objetivo:** Catálogo completo de productos con edición inline, validaciones monetarias, baja lógica, reactivación y manejo de conflictos optimistas.
