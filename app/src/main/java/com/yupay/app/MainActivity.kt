@@ -16,6 +16,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yupay.app.core.components.YupayInlineLoadingIndicator
 import com.yupay.app.core.design.theme.YupayTheme
 import com.yupay.app.core.navigation.YupayMainScaffold
+import com.yupay.app.feature.orders.presentation.OrdersViewModel
 import com.yupay.app.feature.prices.presentation.PricesViewModel
 import com.yupay.app.feature.workers.presentation.WorkerSelectionScreen
 import com.yupay.app.feature.workers.presentation.WorkerSwitchSheet
@@ -34,6 +35,9 @@ class MainActivity : ComponentActivity() {
                 )
                 val pricesViewModel: PricesViewModel = viewModel(
                     factory = appContainer.pricesViewModelFactory(),
+                )
+                val ordersViewModel: OrdersViewModel = viewModel(
+                    factory = appContainer.ordersViewModelFactory(),
                 )
                 val workersState by workersViewModel.uiState.collectAsStateWithLifecycle()
 
@@ -68,6 +72,7 @@ class MainActivity : ComponentActivity() {
                             activeWorkerId = activeWorker.id,
                             activeWorkerName = activeWorker.displayName,
                             pricesViewModel = pricesViewModel,
+                            ordersViewModel = ordersViewModel,
                             onSwitchWorkerClick = workersViewModel::onOpenSwitchSheet,
                         )
 

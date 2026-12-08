@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -15,27 +16,36 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.yupay.app.core.components.YupayBottomScrim
 import com.yupay.app.core.components.YupayFloatingNavBar
 import com.yupay.app.core.components.YupayIcons
 import com.yupay.app.core.components.YupayNavItem
-import com.yupay.app.feature.orders.presentation.OrdersPlaceholderScreen
+import com.yupay.app.feature.orders.presentation.CreateOrderScreen
+import com.yupay.app.feature.orders.presentation.OrderDetailScreen
+import com.yupay.app.feature.orders.presentation.OrdersScreen
+import com.yupay.app.feature.orders.presentation.OrdersViewModel
 import com.yupay.app.feature.prices.presentation.PricesScreen
 import com.yupay.app.feature.prices.presentation.PricesViewModel
 
+private const val ROUTE_CREATE_ORDER = "orders/create"
+private const val ROUTE_ORDER_DETAIL = "orders/{orderId}"
+
 /**
  * Main shell hosting Navigation Compose with exclusively two top-level destinations
- * (Precios and Pedidos) and [YupayFloatingNavBar].
+ * (Precios and Pedidos), secondary internal order routes, and [YupayFloatingNavBar].
  */
 @Composable
 fun YupayMainScaffold(
     activeWorkerId: String,
     activeWorkerName: String,
     pricesViewModel: PricesViewModel,
+    ordersViewModel: OrdersViewModel,
     onSwitchWorkerClick: () -> Unit,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
@@ -56,9 +66,15 @@ fun YupayMainScaffold(
     }
 
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = YupayDestination.fromRoute(backStackEntry?.destination?.route)
+    val currentRoute = backStackEntry?.destination?.route
+    val isTopLevelRoute = currentRoute == YupayDestination.PRICES.route ||
+        currentRoute == YupayDestination.ORDERS.route ||
+        currentRoute == null
+    val currentDestination = YupayDestination.fromRoute(currentRoute)
     val selectedIndex = YupayDestination.entries.indexOf(currentDestination).coerceAtLeast(0)
+
     val pricesState by pricesViewModel.uiState.collectAsStateWithLifecycle()
+    val ordersState by ordersViewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -103,37 +119,93 @@ fun YupayMainScaffold(
                         onContinueEditingAfterConflict = pricesViewModel::onContinueEditingAfterConflict,
                     )
                 }
+
                 composable(YupayDestination.ORDERS.route) {
-                    OrdersPlaceholderScreen(
+                    OrdersScreen(
+                        state = ordersState,
                         activeWorkerName = activeWorkerName,
                         onSwitchWorkerClick = onSwitchWorkerClick,
+                        onNewOrderClick = {
+                            ordersViewModel.onStartNewOrder()
+                            navController.navigate(ROUTE_CREATE_ORDER)
+                        },
+                        onOrderClick = { orderId ->
+                            navController.navigate("orders/$orderId")
+                        },
+                    )
+                }
+
+                composable(ROUTE_CREATE_ORDER) {
+                    LaunchedEffect(ordersState.lastCreatedOrderId) {
+                        if (ordersState.lastCreatedOrderId != null) {
+                            ordersViewModel.onConsumeLastCreatedOrder()
+                            navController.popBackStack()
+                        }
+                    }
+
+                    CreateOrderScreen(
+                        state = ordersState,
+                        onBack = {
+                            ordersViewModel.onCancelDraft()
+                            navController.popBackStack()
+                        },
+                        onAcknowledgeWorkerChange = ordersViewModel::onAcknowledgeWorkerChange,
+                        onSearchChanged = ordersViewModel::onDraftSearchChanged,
+                        onClearSearch = ordersViewModel::onClearDraftSearch,
+                        onAddProduct = ordersViewModel::onAddProductToDraft,
+                        onRemoveProduct = ordersViewModel::onRemoveProductFromDraft,
+                        onLineAmountChanged = ordersViewModel::onLineAmountChanged,
+                        onRequestConfirm = ordersViewModel::onRequestConfirmOrder,
+                        onDismissConfirm = ordersViewModel::onDismissConfirmOrder,
+                        onConfirmCreate = ordersViewModel::onConfirmCreateOrder,
+                    )
+                }
+
+                composable(
+                    route = ROUTE_ORDER_DETAIL,
+                    arguments = listOf(navArgument("orderId") { type = NavType.StringType }),
+                ) { entry ->
+                    val orderId = entry.arguments?.getString("orderId").orEmpty()
+                    LaunchedEffect(orderId) {
+                        ordersViewModel.onLoadOrderDetail(orderId)
+                    }
+
+                    OrderDetailScreen(
+                        order = ordersState.selectedOrderDetail,
+                        notFound = ordersState.detailNotFound,
+                        onBack = {
+                            ordersViewModel.onClearOrderDetail()
+                            navController.popBackStack()
+                        },
                     )
                 }
             }
 
-            YupayBottomScrim(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .zIndex(1f),
-            )
+            if (isTopLevelRoute) {
+                YupayBottomScrim(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .zIndex(1f),
+                )
 
-            YupayFloatingNavBar(
-                items = navItems,
-                selectedIndex = selectedIndex,
-                onItemSelected = { index ->
-                    val target = YupayDestination.entries[index]
-                    navController.navigate(target.route) {
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            saveState = true
+                YupayFloatingNavBar(
+                    items = navItems,
+                    selectedIndex = selectedIndex,
+                    onItemSelected = { index ->
+                        val target = YupayDestination.entries[index]
+                        navController.navigate(target.route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
                         }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .zIndex(2f),
-            )
+                    },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .zIndex(2f),
+                )
+            }
         }
     }
 }
