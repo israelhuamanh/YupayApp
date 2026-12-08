@@ -532,12 +532,12 @@ Según la documentación oficial de Supabase (*Postgres Changes*), los eventos s
 - **Pruebas:** `InMemoryProductRepositoryTest` y `PricesViewModelTest` en verde (`./gradlew assembleDebug testDebugUnitTest`).
 - **Criterios de aceptación:** Cumplidos y documentados en `PHASE_3_REPORT.md` (catálogo temporal en memoria hasta Fase 5).
 
-## Fase 4 — Pedidos
+## Fase 4 — Pedidos *(Completada)*
 - **Objetivo:** Creación de pedidos con importes manuales (`line_amount`), historial y detalle histórico inmutable.
 - **Dependencias:** Fase 3 completada.
-- **Tareas:** Implementar `InMemoryOrderRepository`, `OrdersViewModel`, `OrdersUiState`, `OrdersScreen` (historial), `CreateOrderScreen` (selección exclusiva de activos, unicidad, `line_amount` manual, total `BigDecimal`) y `OrderDetailScreen` (snapshots inmutables).
-- **Pruebas:** Pruebas unitarias de `OrdersViewModel` (exclusión de inactivos, rechazo de duplicados, suma exacta `BigDecimal`, preservación de snapshots al cambiar precio/nombre/estado de producto).
-- **Criterios de aceptación:** Flujo completo de creación y consulta histórico verificado con `./gradlew assembleDebug` y `./gradlew testDebugUnitTest` en verde.
+- **Tareas:** Implementados `InMemoryOrderRepository` (thread-safe con `Mutex`, reutilizando `WorkerRepository` y `ProductRepository` como fuente única de verdad, snapshots inmutables y cálculo `BigDecimal` vía `MoneyUtils`), `OrderValidationException`, `OrdersViewModel`, `OrdersUiState`, `OrdersScreen` (historial cronológico), `CreateOrderScreen` (rutas secundarias `"orders/create"` y `"orders/{orderId}"`, selección exclusiva de activos, unicidad, `line_amount` manual diferenciado del precio de referencia, protección de borrador ante desactivación o cambio de trabajador) y `OrderDetailScreen`.
+- **Pruebas:** `InMemoryOrderRepositoryTest` (incluyendo inmutabilidad explícita de snapshots de producto y trabajador) y `OrdersViewModelTest` en verde (`./gradlew assembleDebug testDebugUnitTest`).
+- **Criterios de aceptación:** Cumplidos y documentados en `PHASE_4_REPORT.md` (historial temporal en memoria hasta Fase 5).
 
 ## Fase 5 — Backend Supabase y sincronización
 - **Objetivo:** Conectar la app a Supabase (migraciones SQL, RLS, 4 RPCs `SECURITY DEFINER`, Auth anónimo, repositorios remotos y Realtime) sin reescribir pantallas ni ViewModels.
