@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -23,15 +24,18 @@ import com.yupay.app.core.components.YupayFloatingNavBar
 import com.yupay.app.core.components.YupayIcons
 import com.yupay.app.core.components.YupayNavItem
 import com.yupay.app.feature.orders.presentation.OrdersPlaceholderScreen
-import com.yupay.app.feature.prices.presentation.PricesPlaceholderScreen
+import com.yupay.app.feature.prices.presentation.PricesScreen
+import com.yupay.app.feature.prices.presentation.PricesViewModel
 
 /**
- * Main authenticated-worker shell hosting Navigation Compose with exclusively
- * two top-level destinations (Precios and Pedidos) and [YupayFloatingNavBar].
+ * Main shell hosting Navigation Compose with exclusively two top-level destinations
+ * (Precios and Pedidos) and [YupayFloatingNavBar].
  */
 @Composable
 fun YupayMainScaffold(
+    activeWorkerId: String,
     activeWorkerName: String,
+    pricesViewModel: PricesViewModel,
     onSwitchWorkerClick: () -> Unit,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
@@ -54,6 +58,7 @@ fun YupayMainScaffold(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = YupayDestination.fromRoute(backStackEntry?.destination?.route)
     val selectedIndex = YupayDestination.entries.indexOf(currentDestination).coerceAtLeast(0)
+    val pricesState by pricesViewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -71,9 +76,31 @@ fun YupayMainScaffold(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 composable(YupayDestination.PRICES.route) {
-                    PricesPlaceholderScreen(
+                    PricesScreen(
+                        state = pricesState,
+                        activeWorkerId = activeWorkerId,
                         activeWorkerName = activeWorkerName,
                         onSwitchWorkerClick = onSwitchWorkerClick,
+                        onSearchQueryChanged = pricesViewModel::onSearchQueryChanged,
+                        onClearSearch = pricesViewModel::onClearSearch,
+                        onShowInactiveChanged = pricesViewModel::onShowInactiveChanged,
+                        onStartInlineEdit = pricesViewModel::onStartInlineEdit,
+                        onInlineDraftChanged = pricesViewModel::onInlineDraftChanged,
+                        onSaveInlineEdit = pricesViewModel::onSaveInlineEdit,
+                        onCancelInlineEdit = pricesViewModel::onCancelInlineEdit,
+                        onOpenCreateProduct = pricesViewModel::onOpenCreateProduct,
+                        onOpenEditProduct = pricesViewModel::onOpenEditProduct,
+                        onDismissEditorSheet = pricesViewModel::onDismissEditorSheet,
+                        onEditorNameChanged = pricesViewModel::onEditorNameChanged,
+                        onEditorUnitChanged = pricesViewModel::onEditorUnitChanged,
+                        onEditorPriceChanged = pricesViewModel::onEditorPriceChanged,
+                        onSaveEditorSheet = pricesViewModel::onSaveEditorSheet,
+                        onRequestDeactivate = pricesViewModel::onRequestDeactivate,
+                        onCancelDeactivate = pricesViewModel::onCancelDeactivate,
+                        onConfirmDeactivate = pricesViewModel::onConfirmDeactivate,
+                        onReactivateProduct = pricesViewModel::onReactivateProduct,
+                        onDiscardConflictDraft = pricesViewModel::onDiscardConflictDraft,
+                        onContinueEditingAfterConflict = pricesViewModel::onContinueEditingAfterConflict,
                     )
                 }
                 composable(YupayDestination.ORDERS.route) {
