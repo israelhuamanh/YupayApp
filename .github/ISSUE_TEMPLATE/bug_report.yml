@@ -1,0 +1,33 @@
+name: Reporte de error
+description: Reporta un fallo en la aplicación Android o en la sincronización con Supabase.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar este problema. Por favor completa la información sin incluir claves ni secretos.
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción del problema
+      description: ¿Qué ocurrió y qué esperabas que ocurriera?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. Ir a la pantalla '...'
+        2. Tocar '...'
+        3. Observar el error
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Dispositivo / Versión de Android
+      placeholder: "Ej. Pixel 7 / Android 15 (API 35)"
+    validations:
+      required: false
