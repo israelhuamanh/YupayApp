@@ -264,7 +264,7 @@ fun PricesScreen(
     // Logical deactivation confirmation dialog
     state.pendingDeactivateProduct?.let { product ->
         AlertDialog(
-            onDismissRequest = onCancelDeactivate,
+            onDismissRequest = { if (!state.isMutating) onCancelDeactivate() },
             title = { Text("Desactivar ${product.name}") },
             text = {
                 Text(
@@ -273,12 +273,18 @@ fun PricesScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { onConfirmDeactivate(activeWorkerId) }) {
+                TextButton(
+                    onClick = { onConfirmDeactivate(activeWorkerId) },
+                    enabled = !state.isMutating,
+                ) {
                     Text("Desactivar", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = onCancelDeactivate) {
+                TextButton(
+                    onClick = onCancelDeactivate,
+                    enabled = !state.isMutating,
+                ) {
                     Text("Cancelar")
                 }
             },

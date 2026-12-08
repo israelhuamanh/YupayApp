@@ -174,7 +174,7 @@ class PricesViewModel(
                 onFailure = { error ->
                     val message = when (error) {
                         is ProductValidationException.InvalidPrice -> error.moneyError.toUserMessage()
-                        else -> "No se pudo guardar el precio."
+                        else -> error.message?.takeIf { it.isNotBlank() } ?: "No se pudo guardar el precio."
                     }
                     _uiState.update {
                         it.copy(inlineEdit = edit.copy(isSaving = false, priceError = message))
@@ -344,7 +344,7 @@ class PricesViewModel(
             else -> _uiState.update {
                 it.copy(
                     editorSheet = sheet.copy(isSaving = false),
-                    errorMessage = "No se pudo guardar el producto.",
+                    errorMessage = error.message?.takeIf { msg -> msg.isNotBlank() } ?: "No se pudo guardar el producto.",
                 )
             }
         }
@@ -361,6 +361,7 @@ class PricesViewModel(
     }
 
     fun onConfirmDeactivate(workerId: String) {
+        if (_uiState.value.isMutating) return
         val product = _uiState.value.pendingDeactivateProduct ?: return
         viewModelScope.launch {
             _uiState.update { it.copy(isMutating = true) }
@@ -395,12 +396,13 @@ class PricesViewModel(
                         }
                     }
                 },
-                onFailure = {
+                onFailure = { error ->
                     _uiState.update {
                         it.copy(
                             pendingDeactivateProduct = null,
                             isMutating = false,
-                            errorMessage = "No se pudo desactivar el producto.",
+                            errorMessage = error.message?.takeIf { msg -> msg.isNotBlank() }
+                                ?: "No se pudo desactivar el producto.",
                         )
                     }
                 },
@@ -409,6 +411,7 @@ class PricesViewModel(
     }
 
     fun onReactivateProduct(product: Product, workerId: String) {
+        if (_uiState.value.isMutating) return
         viewModelScope.launch {
             _uiState.update { it.copy(isMutating = true, errorMessage = null) }
             val result = productRepository.updateProduct(
@@ -433,11 +436,12 @@ class PricesViewModel(
                         ProductUpdateResult.NotFound -> _uiState.update { it.copy(isMutating = false) }
                     }
                 },
-                onFailure = {
+                onFailure = { error ->
                     _uiState.update {
                         it.copy(
                             isMutating = false,
-                            errorMessage = "No se pudo reactivar el producto.",
+                            errorMessage = error.message?.takeIf { msg -> msg.isNotBlank() }
+                                ?: "No se pudo reactivar el producto.",
                         )
                     }
                 },

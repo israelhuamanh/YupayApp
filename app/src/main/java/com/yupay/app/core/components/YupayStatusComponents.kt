@@ -41,8 +41,8 @@ fun YupayStatusBanner(
 ) {
     val (containerColor, contentColor, icon, contentDesc) = when (tone) {
         StatusTone.Offline -> Quad(
-            YupayColors.SlateOfflineContainer,
-            YupayColors.SlateOffline,
+            MaterialTheme.colorScheme.secondaryContainer,
+            MaterialTheme.colorScheme.onSurfaceVariant,
             Icons.Rounded.CloudOff,
             "Sin conexión",
         )

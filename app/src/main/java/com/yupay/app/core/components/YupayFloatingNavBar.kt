@@ -143,7 +143,7 @@ fun YupayFloatingNavBar(
                         ) {
                             Icon(
                                 imageVector = item.icon,
-                                contentDescription = item.label,
+                                contentDescription = null,
                                 tint = contentColor,
                                 modifier = Modifier.size(20.dp),
                             )

@@ -6,6 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
@@ -58,13 +60,52 @@ class MainActivity : ComponentActivity() {
                     }
 
                     workersState.selectedWorker == null -> {
-                        WorkerSelectionScreen(
-                            state = workersState,
-                            onWorkerClick = workersViewModel::onPendingWorkerClick,
-                            onConfirmSelection = workersViewModel::onConfirmInitialSelection,
-                            onNewWorkerNameChanged = workersViewModel::onNewWorkerNameChanged,
-                            onCreateWorker = { workersViewModel.onCreateAndSelectWorker(closeSheetOnSuccess = false) },
-                        )
+                        androidx.compose.foundation.layout.Column(modifier = Modifier.fillMaxSize()) {
+                            when (val status = syncStatus) {
+                                com.yupay.app.domain.model.SyncStatus.Idle -> Unit
+                                com.yupay.app.domain.model.SyncStatus.Offline ->
+                                    com.yupay.app.core.components.YupayStatusBanner(
+                                        tone = com.yupay.app.core.components.StatusTone.Offline,
+                                        message = "Sin conexión. Conéctate a internet para sincronizar trabajadores.",
+                                        modifier = Modifier
+                                            .statusBarsPadding()
+                                            .padding(
+                                                horizontal = com.yupay.app.core.design.spacing.AppSpacing.ScreenHorizontal,
+                                                vertical = com.yupay.app.core.design.spacing.AppSpacing.Xs,
+                                            ),
+                                    )
+                                com.yupay.app.domain.model.SyncStatus.Syncing ->
+                                    com.yupay.app.core.components.YupayStatusBanner(
+                                        tone = com.yupay.app.core.components.StatusTone.Syncing,
+                                        message = "Sincronizando con el servidor…",
+                                        modifier = Modifier
+                                            .statusBarsPadding()
+                                            .padding(
+                                                horizontal = com.yupay.app.core.design.spacing.AppSpacing.ScreenHorizontal,
+                                                vertical = com.yupay.app.core.design.spacing.AppSpacing.Xs,
+                                            ),
+                                    )
+                                is com.yupay.app.domain.model.SyncStatus.Error ->
+                                    com.yupay.app.core.components.YupayStatusBanner(
+                                        tone = com.yupay.app.core.components.StatusTone.Error,
+                                        message = status.message,
+                                        modifier = Modifier
+                                            .statusBarsPadding()
+                                            .padding(
+                                                horizontal = com.yupay.app.core.design.spacing.AppSpacing.ScreenHorizontal,
+                                                vertical = com.yupay.app.core.design.spacing.AppSpacing.Xs,
+                                            ),
+                                    )
+                            }
+                            WorkerSelectionScreen(
+                                state = workersState,
+                                onWorkerClick = workersViewModel::onPendingWorkerClick,
+                                onConfirmSelection = workersViewModel::onConfirmInitialSelection,
+                                onNewWorkerNameChanged = workersViewModel::onNewWorkerNameChanged,
+                                onCreateWorker = { workersViewModel.onCreateAndSelectWorker(closeSheetOnSuccess = false) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
 
                     else -> {
